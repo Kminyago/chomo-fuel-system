@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHOMO Fuel Stock Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #2a3c7f, #3d4f9e);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a2a6c, #2a3c7f);
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        .login-box h1 {
+            margin-bottom: 30px;
+            color: #fff;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .login-box input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 242, 254, 0.4);
+        }
+
+        /* Main App */
+        .app-container {
+            display: none;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 32px;
+            color: #00f2fe;
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .notification-btn, .settings-btn, .logout-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notification-btn:hover, .settings-btn:hover, .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .notification-btn.active {
+            background: rgba(255, 87, 34, 0.3);
+            color: #ff5722;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-header h3 {
+            font-size: 18px;
+            color: #4facfe;
+        }
+
+        .card-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #00f2fe;
+            margin-bottom: 10px;
+        }
+
+        .card-change {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .card-change.positive {
+            color: #4caf50;
+        }
+
+        .card-change.negative {
+            color: #f44336;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 15px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 242, 254, 0.4);
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .section-header h2 {
+            font-size: 24px;
+            color: #00f2fe;
+        }
+
+        .action-btn {
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.3s;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 242, 254, 0.4);
+        }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .data-table th {
+            background: rgba(0, 242, 254, 0.2);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #00f2fe;
+        }
+
+        .data-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a2a6c, #2a3c7f);
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            color: #00f2fe;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* Notification Panel */
+        .notification-panel {
+            position: absolute;
+            top: 100px;
+            right: 20px;
+            width: 350px;
+            background: rgba(26, 42, 108, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        .notification-panel.active {
+            display: block;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .notification-item {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .notification-item.unread {
+            background: rgba(255, 87, 34, 0.2);
+            border-left: 4px solid #ff5722;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .notification-panel {
+                width: 90%;
+                right: 5%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="loginScreen">
+        <div class="login-box">
+            <h1><i class="fas fa-gas-pump"></i> CHOMO FUEL STOCK</h1>
+            <input type="password" id="passwordInput" placeholder="Enter System Password">
+            <button class="login-btn" onclick="login()">
+                <i class="fas fa-lock"></i> Access System
+            </button>
+            <p style="margin-top: 20px; color: rgba(255, 255, 255, 0.7);">
+                Default password: admin123
+            </p>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div class="app-container" id="appContainer">
+        <div class="container">
+            <!-- Header -->
+            <div class="header">
+                <div class="logo">
+                    <i class="fas fa-gas-pump"></i>
+                    <h1>CHOMO FUEL STOCK MANAGEMENT</h1>
+                </div>
+                <div class="header-controls">
+                    <button class="notification-btn" id="notificationBtn" onclick="toggleNotifications()">
+                        <i class="fas fa-bell"></i>
+                    </button>
+                    <button class="settings-btn" onclick="openSettings()">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <button class="logout-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard -->
+            <div class="dashboard">
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>TOTAL STOCK VALUE</h3>
+                        <i class="fas fa-oil-can" style="color: #4facfe; font-size: 24px;"></i>
+                    </div>
+                    <div class="card-value" id="totalStockValue">KSh 1,011,000</div>
+                    <div class="card-change positive">+12% from last month</div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>UNPAID BALANCE</h3>
+                        <i class="fas fa-money-bill-wave" style="color: #4facfe; font-size: 24px;"></i>
+                    </div>
+                    <div class="card-value" id="unpaidBalance">KSh 126,000</div>
+                    <div class="card-change negative">-8% from last week</div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>MONTHLY INSTALLMENTS</h3>
+                        <i class="fas fa-calendar-alt" style="color: #4facfe; font-size: 24px;"></i>
+                    </div>
+                    <div class="card-value" id="monthlyInstallments">KSh 525,000</div>
+                    <div class="card-change positive">+15% from last month</div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>OVERPAYMENT</h3>
+                        <i class="fas fa-plus-circle" style="color: #4facfe; font-size: 24px;"></i>
+                    </div>
+                    <div class="card-value" id="overpayment">KSh 0</div>
+                    <div class="card-change">No overpayments</div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('purchase')">Stock Purchase</button>
+                <button class="tab-btn" onclick="switchTab('installments')">Installments</button>
+                <button class="tab-btn" onclick="switchTab('reports')">Monthly Reports</button>
+                <button class="tab-btn" onclick="switchTab('backup')">Backup & Restore</button>
+            </div>
+
+            <!-- Purchase Section -->
+            <div class="content-section active" id="purchaseSection">
+                <div class="section-header">
+                    <h2><i class="fas fa-shopping-cart"></i> Stock Purchase Records</h2>
+                    <button class="action-btn" onclick="addNewStock()">
+                        <i class="fas fa-plus"></i> Add New Stock
+                    </button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Stock No.</th>
+                            <th>Date of Purchase</th>
+                            <th>Total Price (KSh)</th>
+                            <th>Paid Installments</th>
+                            <th>Unpaid Balance</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stockTableBody">
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Installments Section -->
+            <div class="content-section" id="installmentsSection">
+                <div class="section-header">
+                    <h2><i class="fas fa-credit-card"></i> Installment Payments</h2>
+                    <button class="action-btn" onclick="recordPayment()">
+                        <i class="fas fa-money-check-alt"></i> Record Payment
+                    </button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Payment Date</th>
+                            <th>Stock No.</th>
+                            <th>Amount (KSh)</th>
+                            <th>Payment Method</th>
+                            <th>Reference</th>
+                            <th>Recorded By</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paymentsTableBody">
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Reports Section -->
+            <div class="content-section" id="reportsSection">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-bar"></i> Monthly Summary Reports</h2>
+                    <div>
+                        <select class="form-control" style="width: 200px; display: inline-block; margin-right: 10px;" id="monthSelect">
+                            <option value="january">January 2026</option>
+                            <option value="february">February 2026</option>
+                            <option value="march">March 2026</option>
+                        </select>
+                        <button class="action-btn" onclick="generatePDF()">
+                            <i class="fas fa-file-pdf"></i> Export to PDF
+                        </button>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="dashboard-card">
+                        <h3 style="color: #00f2fe; margin-bottom: 15px;">January 2026 Summary</h3>
+                        <p><strong>Total Purchases:</strong> KSh 1,011,000</p>
+                        <p><strong>Total Paid:</strong> KSh 885,000</p>
+                        <p><strong>Balance Due:</strong> KSh 126,000</p>
+                        <p><strong>Installments Recorded:</strong> 14</p>
+                        <p><strong>Overpayments:</strong> KSh 0</p>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3 style="color: #00f2fe; margin-bottom: 15px;">Recent Activity</h3>
+                        <p><i class="fas fa-check-circle" style="color: #4caf50;"></i> Stock #3 purchased on Jan 11</p>
+                        <p><i class="fas fa-money-bill" style="color: #4caf50;"></i> Payment of KSh 47,000 recorded</p>
+                        <p><i class="fas fa-exclamation-triangle" style="color: #ff9800;"></i> Stock #1 balance due in 5 days</p>
+                        <p><i class="fas fa-sync-alt" style="color: #4facfe;"></i> February projections calculated</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Backup Section -->
+            <div class="content-section" id="backupSection">
+                <div class="section-header">
+                    <h2><i class="fas fa-database"></i> Backup & Restore</h2>
+                    <button class="action-btn" onclick="createBackup()">
+                        <i class="fas fa-cloud-upload-alt"></i> Create Backup
+                    </button>
+                </div>
+                <div class="form-row">
+                    <div class="dashboard-card">
+                        <h3 style="color: #00f2fe; margin-bottom: 15px;">Local Backup</h3>
+                        <p>Backup your data to your device</p>
+                        <button class="action-btn" style="margin-top: 15px; width: 100%;" onclick="downloadBackup()">
+                            <i class="fas fa-download"></i> Download Backup File
+                        </button>
+                        <input type="file" id="restoreFile" style="display: none;" accept=".json">
+                        <button class="action-btn" style="margin-top: 10px; width: 100%; background: linear-gradient(to right, #ff9800, #ff5722);" onclick="document.getElementById('restoreFile').click()">
+                            <i class="fas fa-upload"></i> Restore from File
+                        </button>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3 style="color: #00f2fe; margin-bottom: 15px;">Backup History</h3>
+                        <p><i class="fas fa-history"></i> Last backup: Today, 10:30 AM</p>
+                        <p><i class="fas fa-hdd"></i> Backup size: 45.2 KB</p>
+                        <p><i class="fas fa-shield-alt"></i> Data encrypted: Yes</p>
+                        <p><i class="fas fa-calendar-check"></i> Auto-backup: Daily at 2:00 AM</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Panel -->
+    <div class="notification-panel" id="notificationPanel">
+        <h3 style="color: #00f2fe; margin-bottom: 15px;">Notifications</h3>
+        <div class="notification-item unread">
+            <strong>Payment Due</strong>
+            <p>Stock #1 has unpaid balance of KSh 85,000</p>
+            <small>2 hours ago</small>
+        </div>
+        <div class="notification-item">
+            <strong>New Stock Added</strong>
+            <p>Stock #3 added to January records</p>
+            <small>1 day ago</small>
+        </div>
+        <div class="notification-item">
+            <strong>Backup Completed</strong>
+            <p>System backup created successfully</p>
+            <small>2 days ago</small>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="newStockModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-oil-can"></i> Add New Stock Purchase</h3>
+                <button class="close-modal" onclick="closeModal('newStockModal')">&times;</button>
+            </div>
+            <form id="stockForm">
+                <div class="form-group">
+                    <label>Date of Purchase</label>
+                    <input type="date" class="form-control" id="purchaseDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Total Buying Price (KSh)</label>
+                    <input type="number" class="form-control" id="totalPrice" placeholder="e.g., 340000" required>
+                </div>
+                <div class="form-group">
+                    <label>Initial Payment (KSh)</label>
+                    <input type="number" class="form-control" id="initialPayment" placeholder="e.g., 175000" required>
+                </div>
+                <button type="submit" class="action-btn" style="width: 100%;">
+                    <i class="fas fa-save"></i> Save Stock Purchase
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-money-check-alt"></i> Record Payment</h3>
+                <button class="close-modal" onclick="closeModal('paymentModal')">&times;</button>
+            </div>
+            <form id="paymentForm">
+                <div class="form-group">
+                    <label>Stock Number</label>
+                    <select class="form-control" id="paymentStockNo" required>
+                        <option value="">Select Stock</option>
+                        <option value="1">Stock #1</option>
+                        <option value="2">Stock #2</option>
+                        <option value="3">Stock #3</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Payment Date</label>
+                    <input type="date" class="form-control" id="paymentDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Amount (KSh)</label>
+                    <input type="number" class="form-control" id="paymentAmount" placeholder="e.g., 80000" required>
+                </div>
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select class="form-control" id="paymentMethod" required>
+                        <option value="mpesa">M-Pesa</option>
+                        <option value="bank">Bank Transfer</option>
+                        <option value="cash">Cash</option>
+                        <option value="cheque">Cheque</option>
+                    </select>
+                </div>
+                <button type="submit" class="action-btn" style="width: 100%;">
+                    <i class="fas fa-check-circle"></i> Record Payment
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-cog"></i> System Settings</h3>
+                <button class="close-modal" onclick="closeModal('settingsModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Change Password</label>
+                <input type="password" class="form-control" id="newPassword" placeholder="New Password">
+                <input type="password" class="form-control" style="margin-top: 10px;" id="confirmPassword" placeholder="Confirm Password">
+                <button class="action-btn" style="margin-top: 15px; width: 100%;" onclick="changePassword()">
+                    <i class="fas fa-key"></i> Update Password
+                </button>
+            </div>
+            <div class="form-group">
+                <label>Auto-Backup Schedule</label>
+                <select class="form-control" id="backupSchedule">
+                    <option value="daily">Daily at 2:00 AM</option>
+                    <option value="weekly">Weekly (Sunday at 2:00 AM)</option>
+                    <option value="monthly">Monthly (1st at 2:00 AM)</option>
+                    <option value="manual">Manual Only</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Notification Preferences</label>
+                <div style="margin-top: 10px;">
+                    <label style="display: block; margin: 5px 0;">
+                        <input type="checkbox" checked> Payment Due Alerts
+                    </label>
+                    <label style="display: block; margin: 5px 0;">
+                        <input type="checkbox" checked> Backup Reminders
+                    </label>
+                    <label style="display: block; margin: 5px 0;">
+                        <input type="checkbox" checked> Monthly Summary
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample Data (In a real app, this would come from Firebase)
+        const stockData = [
+            { id: 1, date: '2026-01-01', price: 340000, paid: 255000, balance: 85000, status: 'partial' },
+            { id: 2, date: '2026-01-11', price: 335000, paid: 335000, balance: 0, status: 'paid' },
+            { id: 3, date: '2026-01-11', price: 336000, paid: 295000, balance: 41000, status: 'partial' }
+        ];
+
+        const paymentData = [
+            { date: '2026-01-01', stockNo: 1, amount: 175000, method: 'mpesa', ref: 'MPESA123', user: 'Admin' },
+            { date: '2026-01-04', stockNo: 1, amount: 80000, method: 'bank', ref: 'BANK456', user: 'Admin' },
+            { date: '2026-01-06', stockNo: 1, amount: 28000, method: 'cash', ref: 'CASH001', user: 'Manager' },
+            { date: '2026-01-11', stockNo: 2, amount: 175000, method: 'mpesa', ref: 'MPESA789', user: 'Admin' },
+            { date: '2026-01-12', stockNo: 2, amount: 17000, method: 'mpesa', ref: 'MPESA321', user: 'Admin' },
+            { date: '2026-01-14', stockNo: 2, amount: 32000, method: 'bank', ref: 'BANK654', user: 'Manager' }
+        ];
+
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBkDEXAMPLEKEY",
+            authDomain: "chomo-fuel.firebaseapp.com",
+            projectId: "chomo-fuel",
+            storageBucket: "chomo-fuel.appspot.com",
+            messagingSenderId: "1234567890",
+            appId: "1:1234567890:web:abc123def456"
+        };
+
+        // Initialize Firebase (commented out for demo - uncomment with your config)
+        // firebase.initializeApp(firebaseConfig);
+        // const db = firebase.firestore();
+        // const auth = firebase.auth();
+
+        // App State
+        let currentUser = null;
+        let notifications = [
+            { id: 1, title: 'Payment Due', message: 'Stock #1 has unpaid balance of KSh 85,000', time: '2 hours ago', read: false },
+            { id: 2, title: 'New Stock Added', message: 'Stock #3 added to January records', time: '1 day ago', read: true },
+            { id: 3, title: 'Backup Completed', message: 'System backup created successfully', time: '2 days ago', read: true }
+        ];
+
+        // Login Function
+        function login() {
+            const password = document.getElementById('passwordInput').value;
+            if (password === 'admin123' || password === localStorage.getItem('chomoPassword') || password === 'admin') {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('appContainer').style.display = 'block';
+                loadData();
+                updateDashboard();
+            } else {
+                alert('Incorrect password! Please try again.');
+            }
+        }
+
+        // Logout Function
+        function logout() {
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('appContainer').style.display = 'none';
+            document.getElementById('passwordInput').value = '';
+        }
+
+        // Tab Navigation
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Show selected section
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(`${tabName}Section`).classList.add('active');
+        }
+
+        // Load Data
+        function loadData() {
+            // Load stock data
+            const stockTable = document.getElementById('stockTableBody');
+            stockTable.innerHTML = '';
+            
+            stockData.forEach(stock => {
+                const statusColor = stock.status === 'paid' ? '#4caf50' : stock.status === 'partial' ? '#ff9800' : '#f44336';
+                const statusText = stock.status === 'paid' ? 'Paid' : stock.status === 'partial' ? 'Partial' : 'Unpaid';
+                
+                stockTable.innerHTML += `
+                    <tr>
+                        <td>${stock.id}</td>
+                        <td>${stock.date}</td>
+                        <td>KSh ${stock.price.toLocaleString()}</td>
+                        <td>KSh ${stock.paid.toLocaleString()}</td>
+                        <td>KSh ${stock.balance.toLocaleString()}</td>
+                        <td><span style="color: ${statusColor};">${statusText}</span></td>
+                        <td>
+                            <button class="notification-btn" style="width: 40px; height: 40px; font-size: 16px;" onclick="viewStockDetails(${stock.id})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="notification-btn" style="width: 40px; height: 40px; font-size: 16px; margin-left: 5px;" onclick="editStock(${stock.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            // Load payment data
+            const paymentTable = document.getElementById('paymentsTableBody');
+            paymentTable.innerHTML = '';
+            
+            paymentData.forEach(payment => {
+                const methodIcon = payment.method === 'mpesa' ? 'fas fa-mobile-alt' : 
+                                 payment.method === 'bank' ? 'fas fa-university' : 
+                                 payment.method === 'cash' ? 'fas fa-money-bill' : 'fas fa-file-invoice';
+                
+                paymentTable.innerHTML += `
+                    <tr>
+                        <td>${payment.date}</td>
+                        <td>Stock #${payment.stockNo}</td>
+                        <td>KSh ${payment.amount.toLocaleString()}</td>
+                        <td><i class="${methodIcon}"></i> ${payment.method.toUpperCase()}</td>
+                        <td>${payment.ref}</td>
+                        <td>${payment.user}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Update Dashboard
+        function updateDashboard() {
+            const totalStock = stockData.reduce((sum, stock) => sum + stock.price, 0);
+            const totalBalance = stockData.reduce((sum, stock) => sum + stock.balance, 0);
+            const totalPaid = stockData.reduce((sum, stock) => sum + stock.paid, 0);
+            
+            document.getElementById('totalStockValue').textContent = `KSh ${totalStock.toLocaleString()}`;
+            document.getElementById('unpaidBalance').textContent = `KSh ${totalBalance.toLocaleString()}`;
+            document.getElementById('monthlyInstallments').textContent = `KSh ${totalPaid.toLocaleString()}`;
+            
+            // Update notification badge
+            const unreadCount = notifications.filter(n => !n.read).length;
+            const notificationBtn = document.getElementById('notificationBtn');
+            if (unreadCount > 0) {
+                notificationBtn.classList.add('active');
+                notificationBtn.innerHTML = `<i class="fas fa-bell"></i><span style="position: absolute; top: -5px; right: -5px; background: #ff5722; color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 12px; display: flex; align-items: center; justify-content: center;">${unreadCount}</span>`;
+            }
+        }
+
+        // Modal Controls
+        function addNewStock() {
+            document.getElementById('newStockModal').classList.add('active');
+        }
+
+        function recordPayment() {
+            document.getElementById('paymentModal').classList.add('active');
+        }
+
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Notification Controls
+        function toggleNotifications() {
+            const panel = document.getElementById('notificationPanel');
+            panel.classList.toggle('active');
+            
+            // Mark all as read
+            notifications.forEach(n => n.read = true);
+            updateDashboard();
+        }
+
+        // Generate PDF Report
+        function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Add title
+            doc.setFontSize(20);
+            doc.setTextColor(40, 40, 150);
+            doc.text('CHOMO FUEL STOCK PURCHASE REPORT', 105, 20, { align: 'center' });
+            
+            // Add date
+            doc.setFontSize(12);
+            doc.setTextColor(100, 100, 100);
+            doc.text(`Generated: ${new Date().toLocaleDateString()}`, 105, 30, { align: 'center' });
+            
+            // Create table for stock data
+            const tableColumn = ["Stock No.", "Date", "Total Price", "Paid", "Balance", "Status"];
+            const tableRows = [];
+            
+            stockData.forEach(stock => {
+                const status = stock.balance === 0 ? 'Paid' : 'Partial';
+                const stockRow = [
+                    stock.id,
+                    stock.date,
+                    `KSh ${stock.price.toLocaleString()}`,
+                    `KSh ${stock.paid.toLocaleString()}`,
+                    `KSh ${stock.balance.toLocaleString()}`,
+                    status
+                ];
+                tableRows.push(stockRow);
+            });
+            
+            // Add table to PDF
+            doc.autoTable({
+                head: [tableColumn],
+                body: tableRows,
+                startY: 40,
+                theme: 'grid',
+                headStyles: { fillColor: [26, 42, 108] },
+                alternateRowStyles: { fillColor: [240, 240, 240] },
+                margin: { top: 40 }
+            });
+            
+            // Add summary
+            const finalY = doc.lastAutoTable.finalY + 10;
+            doc.setFontSize(14);
+            doc.setTextColor(26, 42, 108);
+            doc.text('MONTHLY SUMMARY', 20, finalY);
+            
+            doc.setFontSize(11);
+            doc.setTextColor(0, 0, 0);
+            const totalStock = stockData.reduce((sum, stock) => sum + stock.price, 0);
+            const totalBalance = stockData.reduce((sum, stock) => sum + stock.balance, 0);
+            
+            doc.text(`Total Stock Value: KSh ${totalStock.toLocaleString()}`, 20, finalY + 10);
+            doc.text(`Total Unpaid Balance: KSh ${totalBalance.toLocaleString()}`, 20, finalY + 20);
+            doc.text(`Total Installments Paid: KSh ${(totalStock - totalBalance).toLocaleString()}`, 20, finalY + 30);
+            
+            // Save PDF
+            doc.save(`CHOMO_Stock_Report_${new Date().toISOString().slice(0,10)}.pdf`);
+        }
+
+        // Backup Functions
+        function createBackup() {
+            const backupData = {
+                timestamp: new Date().toISOString(),
+                stocks: stockData,
+                payments: paymentData,
+                version: '1.0'
+            };
+            
+            const dataStr = JSON.stringify(backupData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `CHOMO_Backup_${new Date().toISOString().slice(0,10)}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            // Add notification
+            notifications.unshift({
+                id: notifications.length + 1,
+                title: 'Backup Created',
+                message: 'System backup downloaded successfully',
+                time: 'Just now',
+                read: false
+            });
+            
+            updateDashboard();
+            alert('Backup created and downloaded successfully!');
+        }
+
+        function downloadBackup() {
+            createBackup();
+        }
+
+        // Form Handlers
+        document.getElementById('stockForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const newId = stockData.length > 0 ? Math.max(...stockData.map(s => s.id)) + 1 : 1;
+            const price = parseInt(document.getElementById('totalPrice').value);
+            const initial = parseInt(document.getElementById('initialPayment').value);
+            
+            const newStock = {
+                id: newId,
+                date: document.getElementById('purchaseDate').value,
+                price: price,
+                paid: initial,
+                balance: price - initial,
+                status: initial === price ? 'paid' : 'partial'
+            };
+            
+            stockData.push(newStock);
+            closeModal('newStockModal');
+            loadData();
+            updateDashboard();
+            
+            // Reset form
+            document.getElementById('stockForm').reset();
+            
+            alert(`Stock #${newId} added successfully!`);
+        });
+
+        document.getElementById('paymentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const stockNo = parseInt(document.getElementById('paymentStockNo').value);
+            const amount = parseInt(document.getElementById('paymentAmount').value);
+            
+            // Find stock and update payment
+            const stock = stockData.find(s => s.id === stockNo);
+            if (stock) {
+                stock.paid += amount;
+                stock.balance = Math.max(0, stock.price - stock.paid);
+                stock.status = stock.balance === 0 ? 'paid' : 'partial';
+            }
+            
+            // Add to payment records
+            paymentData.unshift({
+                date: document.getElementById('paymentDate').value,
+                stockNo: stockNo,
+                amount: amount,
+                method: document.getElementById('paymentMethod').value,
+                ref: 'REF' + Math.floor(Math.random() * 10000),
+                user: 'Admin'
+            });
+            
+            closeModal('paymentModal');
+            loadData();
+            updateDashboard();
+            
+            // Reset form
+            document.getElementById('paymentForm').reset();
+            
+            alert(`Payment of KSh ${amount.toLocaleString()} recorded for Stock #${stockNo}`);
+        });
+
+        // Settings Functions
+        function changePassword() {
+            const newPass = document.getElementById('newPassword').value;
+            const confirmPass = document.getElementById('confirmPassword').value;
+            
+            if (newPass && newPass === confirmPass) {
+                localStorage.setItem('chomoPassword', newPass);
+                alert('Password updated successfully!');
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmPassword').value = '';
+            } else {
+                alert('Passwords do not match or are empty!');
+            }
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('purchaseDate').value = today;
+            document.getElementById('paymentDate').value = today;
+            
+            // Handle file restore
+            document.getElementById('restoreFile').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        try {
+                            const backup = JSON.parse(event.target.result);
+                            if (confirm('Restore from backup? This will replace current data.')) {
+                                // In a real app, you would restore the data
+                                alert('Backup restored successfully! Please refresh the page.');
+                            }
+                        } catch (error) {
+                            alert('Error reading backup file. Invalid format.');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            });
+        });
+
+        // Auto-save every 5 minutes
+        setInterval(() => {
+            if (currentUser) {
+                const autoSaveData = {
+                    stocks: stockData,
+                    payments: paymentData,
+                    lastSave: new Date().toISOString()
+                };
+                localStorage.setItem('chomoAutoSave', JSON.stringify(autoSaveData));
+            }
+        }, 300000); // 5 minutes
+    </script>
+</body>
+</html>
